@@ -3,18 +3,21 @@ const stayItems = [
     {
         category: "HOT SPRING",
         title: "源泉かけ流しの湯",
+        image: "img/onsen.webp",
         description: "好きな時間に湯浴みを。山あいの静けさと、源泉のぬくもりを味わえます。",
         imageAlt: "温泉施設のイメージ"
     },
     {
         category: "GARDEN",
         title: "季節をめぐる桜庭園",
+        image: "img/sakura02.webp",
         description: "春の桜をはじめ、庭に咲く四季折々の花をゆっくりお楽しみください。",
         imageAlt: "桜庭園のイメージ"
     },
     {
         category: "FARM EXPERIENCE",
         title: "里山の農作業体験",
+        image: "img/farm.webp",
         description: "畑で土にふれ、季節の作物を収穫。初めての方も気軽にご参加いただけます。",
         imageAlt: "農作業体験のイメージ"
     }
@@ -24,16 +27,19 @@ const guestReviews = [
     {
         name: "東京都・30代",
         stay: "春にご宿泊",
+        image: "img/30.png",
         comment: "庭の花を眺めて温泉に入り、久しぶりに何もしない時間を過ごせました。宿の方とのお話もあたたかく、また季節を変えて訪れたいです。"
     },
     {
         name: "宮城県・40代",
         stay: "夏にご宿泊",
+        image: "img/cartoon_generator_01.png",
         comment: "家族で畑の作業を体験しました。土にふれるのが初めての子どもも大喜び。土地の暮らしを感じられる、忘れられない旅になりました。"
     },
     {
         name: "神奈川県・50代",
         stay: "秋にご宿泊",
+        image: "img/50.jpg",
         comment: "静かな環境とやさしい温泉に癒やされました。窓から見える里山の景色も美しく、日々の忙しさを忘れてゆったり過ごせました。"
     }
 ];
@@ -67,7 +73,7 @@ function renderStayItems() {
         card.className = "stay-card";
 
         const image = document.createElement("img");
-        image.src = "https://placehold.jp/600x400.png?text=Item";
+        image.src = item.image;
         image.alt = item.imageAlt;
         image.loading = "lazy";
 
@@ -97,7 +103,7 @@ function renderReviews() {
 
         const avatar = document.createElement("img");
         avatar.className = "review-avatar";
-        avatar.src = "https://placehold.jp/150x150.png?text=User";
+        avatar.src = review.image || "https://placehold.jp/150x150.png?text=User";
         avatar.alt = "";
         avatar.loading = "lazy";
 
@@ -199,7 +205,64 @@ function setupMobileNavigation() {
     });
 }
 
+function setupReservationForm() {
+    const dialog = document.querySelector("#reservation-form");
+    const form = document.querySelector("#reservation-request-form");
+
+    document.querySelectorAll("[data-reservation-trigger]").forEach((trigger) => {
+        trigger.addEventListener("click", (event) => {
+            event.preventDefault();
+            if (!dialog.open) {
+                dialog.showModal();
+            }
+        });
+    });
+
+    dialog.querySelector("[data-close-reservation]").addEventListener("click", () => {
+        dialog.close();
+    });
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const values = new FormData(form);
+        const message = [
+            `お名前: ${values.get("name")}`,
+            `メールアドレス: ${values.get("email")}`,
+            `宿泊希望日: ${values.get("date")}`,
+            `ご宿泊人数: ${values.get("guests")}名`,
+            `携帯電話: ${values.get("phone")}`,
+            `移動手段: ${values.get("transportation")}`,
+            "",
+            "ご相談内容:",
+            values.get("message") || "特になし"
+        ].join("\n");
+        const subject = encodeURIComponent("宿泊のお申し込み・ご相談");
+
+        window.location.href = `mailto:hello@hanatsumugi.example?subject=${subject}&body=${encodeURIComponent(message)}`;
+    });
+}
+
+function setupBackToTop() {
+    const backToTop = document.querySelector(".back-to-top");
+
+    function updateVisibility() {
+        const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const isVisible = scrollableHeight > 0 && window.scrollY >= scrollableHeight * 0.3;
+
+        backToTop.classList.toggle("is-visible", isVisible);
+        backToTop.setAttribute("aria-hidden", String(!isVisible));
+        backToTop.tabIndex = isVisible ? 0 : -1;
+    }
+
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("resize", updateVisibility);
+    updateVisibility();
+}
+
 renderStayItems();
 renderReviews();
 renderFaq();
 setupMobileNavigation();
+setupReservationForm();
+setupBackToTop();

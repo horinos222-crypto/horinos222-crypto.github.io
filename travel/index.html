@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="doc-title">日本三古湯 紀行 | 千三百年を超える湯けむりと歴史の物語</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: 明朝体・ゴシック体（日本語・韓国語・ラテン文字対応） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#F8F5EE',      // 生成り・和紙色
+            washiDark: '#EFECE2',  // 濃い和紙色
+            sumi: '#1F1E1C',       // 墨色
+            sumiLight: '#57534E',  // 薄墨色
+            shu: '#B83B2A',        // 朱色（アクセント）
+            kincha: '#9E7B43',     // 金茶色
+            ai: '#263A47',         // 藍色
+          },
+          fontFamily: {
+            serifJa: ['"Noto Serif JP"', '"Noto Serif KR"', '"Cormorant Garamond"', 'serif'],
+            sansJa: ['"Noto Sans JP"', '"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 和紙の微細なテクスチャ感とカスタムスタイル */
+    body {
+      background-color: #F8F5EE;
+      color: #1F1E1C;
+      background-image: radial-gradient(rgba(158, 123, 67, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      overflow-x: hidden;
+    }
+
+    /* 縦書き風装飾ライン */
+    .vertical-rule {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    /* 湯けむりのゆらぎアニメーション用クラス */
+    .steam-path {
+      transform-origin: bottom center;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFECE2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9E7B43;
+      border-radius: 4px;
+    }
+
+    /* 言語切り替えボタンのアクティブ装飾 */
+    .lang-btn.active {
+      background-color: #B83B2A;
+      color: #FFFFFF;
+      border-color: #B83B2A;
+      box-shadow: 0 4px 12px rgba(184, 59, 42, 0.25);
+    }
+
+    /* 地図iframeの枠装飾 */
+    .map-frame {
+      filter: sepia(12%) contrast(98%);
+      transition: filter 0.4s ease;
+    }
+    .map-frame:hover {
+      filter: sepia(0%) contrast(100%);
+    }
+  </style>
+</head>
+<body class="font-sansJa antialiased selection:bg-shu selection:text-white">
+
+  <!-- ==================== ヘッダー＆言語切り替えナビゲーション ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-washi/90 backdrop-blur-md border-b border-kincha/20 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+      
+      <!-- ブランドロゴ -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-shu text-white flex items-center justify-center font-serifJa font-bold text-lg shadow-sm group-hover:scale-105 transition-transform">
+          湯
+        </div>
+        <div>
+          <span data-i18n="navBrand" class="font-serifJa font-bold text-base sm:text-lg tracking-wider text-sumi block leading-tight">日本三古湯 紀行</span>
+          <span class="text-[10px] sm:text-xs text-kincha tracking-widest uppercase block">Three Ancient Hot Springs</span>
+        </div>
+      </a>
+
+      <!-- ページ内アンカーリンク（PC表示） -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-sumiLight">
+        <a href="#intro" data-i18n="navIntro" class="hover:text-shu transition-colors">三古湯とは</a>
+        <a href="#dogo" data-i18n="navDogo" class="hover:text-shu transition-colors">道後温泉</a>
+        <a href="#arima" data-i18n="navArima" class="hover:text-shu transition-colors">有馬温泉</a>
+        <a href="#shirahama" data-i18n="navShirahama" class="hover:text-shu transition-colors">白浜温泉</a>
+      </nav>
+
+      <!-- 3言語切り替えボタン -->
+      <div class="flex items-center gap-1.5 sm:gap-2" role="group" aria-label="Language Selector">
+        <button type="button" onclick="setLanguage('ja')" data-lang="ja"
+          class="lang-btn active px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium border border-kincha/40 text-sumi hover:border-shu transition-all cursor-pointer">
+          日本語
+        </button>
+        <button type="button" onclick="setLanguage('ko')" data-lang="ko"
+          class="lang-btn px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium border border-kincha/40 text-sumi hover:border-shu transition-all cursor-pointer">
+          한국어
+        </button>
+        <button type="button" onclick="setLanguage('es-ES')" data-lang="es-ES"
+          class="lang-btn px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium border border-kincha/40 text-sumi hover:border-shu transition-all cursor-pointer">
+          Español
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ヒーローセクション（メインビジュアル） ==================== -->
+  <section id="top" class="relative min-h-screen pt-24 pb-16 flex items-center overflow-hidden bg-gradient-to-b from-[#1D2830] via-[#263640] to-[#3A2E28] text-washi">
+    
+    <!-- 背景：日本の山並み・満月・湯けむりの和風SVGアートワーク -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden">
+      <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#F6E6B4" stop-opacity="0.9"/>
+            <stop offset="45%" stop-color="#E5C57B" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#1D2830" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="mountainFar" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2E404D" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#1A242B" stop-opacity="0.95"/>
+          </linearGradient>
+          <linearGradient id="mountainNear" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#24201E" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#141210" stop-opacity="1"/>
+          </linearGradient>
+          <linearGradient id="steamGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+            <stop offset="60%" stop-color="#F8F5EE" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#F8F5EE" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 夜空の霞と満月 -->
+        <circle cx="1080" cy="240" r="240" fill="url(#moonGlow)"/>
+        <circle cx="1080" cy="240" r="78" fill="#FAF0CE" opacity="0.92"/>
+
+        <!-- 遠景の山並み -->
+        <path d="M0,620 Q280,440 580,560 T1180,470 T1440,540 L1440,900 L0,900 Z" fill="url(#mountainFar)"/>
+        
+        <!-- 立ち昇る湯けむり（GSAPアニメーション対象） -->
+        <path class="steam-path" d="M260,820 C220,700 320,620 270,480 C230,370 310,300 280,200 C330,300 270,380 315,490 C360,610 270,700 310,820 Z" fill="url(#steamGrad)"/>
+        <path class="steam-path" d="M720,850 C670,710 790,610 730,450 C680,320 770,240 740,140 C800,250 725,330 780,460 C835,590 730,710 780,850 Z" fill="url(#steamGrad)"/>
+        <path class="steam-path" d="M1140,830 C1100,720 1190,640 1150,510 C1115,400 1185,330 1160,240 C1205,330 1150,410 1190,520 C1230,630 1155,720 1190,830 Z" fill="url(#steamGrad)"/>
+
+        <!-- 近景の稜線と伝統的な湯屋のシルエット -->
+        <path d="M0,710 Q380,600 760,690 T1440,630 L1440,900 L0,900 Z" fill="url(#mountainNear)"/>
+        
+        <!-- 伝統的な温泉楼閣（唐破風・入母屋シルエット） -->
+        <g transform="translate(880, 565)" fill="#161412">
+          <!-- 屋根一層目 -->
+          <path d="M-20,95 Q110,65 240,95 L220,108 L0,108 Z"/>
+          <!-- 屋根二層目 -->
+          <path d="M15,58 Q110,32 205,58 L190,70 L30,70 Z"/>
+          <!-- 望楼（振鷺閣風） -->
+          <path d="M68,25 Q110,8 152,25 L142,34 L78,34 Z"/>
+          <rect x="85" y="34" width="50" height="24"/>
+          <!-- 障子窓の温かな灯り -->
+          <rect x="93" y="39" width="12" height="14" fill="#E8A854" opacity="0.85"/>
+          <rect x="115" y="39" width="12" height="14" fill="#E8A854" opacity="0.85"/>
+          <rect x="45" y="74" width="24" height="18" fill="#E8A854" opacity="0.7"/>
+          <rect x="98" y="74" width="24" height="18" fill="#E8A854" opacity="0.75"/>
+          <rect x="151" y="74" width="24" height="18" fill="#E8A854" opacity="0.7"/>
+          <!-- 建物本体 -->
+          <rect x="15" y="108" width="190" height="55"/>
+          <rect x="40" y="118" width="140" height="30" fill="#D99343" opacity="0.45"/>
+        </g>
+
+        <!-- 和文様（青海波の透かしライン） -->
+        <g stroke="#E5C57B" stroke-width="1" fill="none" opacity="0.16">
+          <circle cx="160" cy="840" r="60"/>
+          <circle cx="160" cy="840" r="45"/>
+          <circle cx="160" cy="840" r="30"/>
+          <circle cx="280" cy="840" r="60"/>
+          <circle cx="280" cy="840" r="45"/>
+          <circle cx="280" cy="840" r="30"/>
+          <circle cx="400" cy="840" r="60"/>
+          <circle cx="400" cy="840" r="45"/>
+          <circle cx="400" cy="840" r="30"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ヒーローコンテンツ（テキスト群） -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="max-w-3xl">
+        <!-- バッジ -->
+        <div class="hero-anim inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-shu/90 text-white text-xs sm:text-sm font-medium tracking-widest mb-6 shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-amber-200 animate-pulse"></span>
+          <span data-i18n="heroBadge">日本書紀・万葉集に刻まれた名湯</span>
+        </div>
+
+        <!-- サイトタイトル -->
+        <h1 data-i18n="siteTitle" class="hero-anim font-serifJa text-4xl sm:text-6xl lg:text-7xl font-bold tracking-wider leading-tight text-white mb-5 drop-shadow-md">
+          日本三古湯 紀行
+        </h1>
+
+        <!-- タグライン -->
+        <p data-i18n="tagline" class="hero-anim font-serifJa text-xl sm:text-2xl lg:text-3xl text-amber-200/95 font-medium tracking-wide mb-8 border-l-4 border-shu pl-4">
+          千三百年を超える湯けむりと歴史の物語
+        </p>
+
+        <!-- リード文（約100文字） -->
+        <p data-i18n="leadText" class="hero-anim text-base sm:text-lg text-washi/90 leading-relaxed bg-black/30 backdrop-blur-sm p-6 rounded-2xl border border-white/15 shadow-xl mb-10">
+          『日本書紀』や『万葉集』にも謳われた日本最古の三つの名湯、道後・有馬・白浜。神話の時代から皇族や文豪たちに愛され続けてきた湯けむりの街を巡り、悠久の歴史と極上の癒やしに触れる旅へご案内します。
+        </p>
+
+        <!-- クイックナビボタン -->
+        <div class="hero-anim flex flex-wrap gap-3 sm:gap-4">
+          <a href="#dogo" class="px-6 py-3.5 rounded-xl bg-shu hover:bg-[#9E2F20] text-white font-medium text-sm sm:text-base transition-all shadow-lg hover:-translate-y-0.5 flex items-center gap-2">
+            <span data-i18n="btnExplore">三古湯を巡る</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </a>
+          <a href="#intro" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-medium text-sm sm:text-base transition-all backdrop-blur-sm">
+            <span data-i18n="btnAbout">日本三古湯の由来</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 導入セクション：日本三古湯とは ==================== -->
+  <section id="intro" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div class="gsap-reveal bg-white rounded-3xl p-8 sm:p-12 lg:p-16 shadow-sm border border-kincha/20 relative overflow-hidden">
+      <!-- 装飾用スタンプ -->
+      <div class="hidden md:flex absolute top-10 right-10 w-20 h-20 rounded-2xl border-2 border-shu/40 text-shu/60 items-center justify-center font-serifJa text-sm font-bold tracking-widest rotate-6 select-none">
+        古湯<br>巡礼
+      </div>
+
+      <span data-i18n="introSub" class="text-shu font-serifJa font-bold tracking-widest text-sm uppercase block mb-2">ABOUT ANCIENT HOT SPRINGS</span>
+      <h2 data-i18n="introTitle" class="font-serifJa text-2xl sm:text-4xl font-bold text-sumi mb-8 leading-snug">
+        日本の湯治文化の原点「日本三古湯」
+      </h2>
+
+      <div class="space-y-6 text-sumiLight text-base sm:text-lg leading-loose">
+        <p data-i18n="introPara1">
+          「日本三古湯（にほんさんことう）」とは、日本最古の正史である『日本書紀』や現存最古の和歌集『万葉集』などの古典文学にその名が記され、1,300年以上の途切れることのない歴史を持つ三つの温泉地を指します。具体的には、愛媛県の「道後温泉」、兵庫県の「有馬温泉」、和歌山県の「白浜温泉」の三湯が広く知られています。
+        </p>
+        <p data-i18n="introPara2">
+          単なる保養地にとどまらず、古来より歴代の天皇や皇族が「行幸（ぎょうこう）」と呼ばれる旅で訪れ、戦国時代には武将たちが傷を癒やし、近代以降は多くの文人墨客が名作の構想を練った舞台でもあります。それぞれの温泉地には、地域の人々が日常的に入浴する「外湯（共同浴場）」の文化が今も息づいており、訪れる旅人を温かく迎え入れています。
+        </p>
+      </div>
+
+      <!-- 3温泉クイック比較カード -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 pt-10 border-t border-kincha/20">
+        <a href="#dogo" class="group p-6 rounded-2xl bg-washi hover:bg-washiDark transition-all border border-kincha/15">
+          <div class="text-xs font-bold text-shu mb-1" data-i18n="dogoPref">愛媛県松山市</div>
+          <h3 class="font-serifJa text-xl font-bold text-sumi group-hover:text-shu transition-colors mb-2" data-i18n="dogoName">道後温泉</h3>
+          <p class="text-sm text-sumiLight leading-relaxed" data-i18n="dogoSummary">約3,000年の歴史と白鷺伝説。重要文化財の本館と文学の香り漂う名湯。</p>
+        </a>
+        <a href="#arima" class="group p-6 rounded-2xl bg-washi hover:bg-washiDark transition-all border border-kincha/15">
+          <div class="text-xs font-bold text-shu mb-1" data-i18n="arimaPref">兵庫県神戸市</div>
+          <h3 class="font-serifJa text-xl font-bold text-sumi group-hover:text-shu transition-colors mb-2" data-i18n="arimaName">有馬温泉</h3>
+          <p class="text-sm text-sumiLight leading-relaxed" data-i18n="arimaSummary">豊臣秀吉が愛した関西の奥座敷。赤褐色の「金泉」と透明な「銀泉」の二湯。</p>
+        </a>
+        <a href="#shirahama" class="group p-6 rounded-2xl bg-washi hover:bg-washiDark transition-all border border-kincha/15">
+          <div class="text-xs font-bold text-shu mb-1" data-i18n="shirahamaPref">和歌山県白浜町</div>
+          <h3 class="font-serifJa text-xl font-bold text-sumi group-hover:text-shu transition-colors mb-2" data-i18n="shirahamaName">白浜温泉</h3>
+          <p class="text-sm text-sumiLight leading-relaxed" data-i18n="shirahamaSummary">飛鳥・奈良の天皇が行幸した海辺の古湯。太平洋を望む絶景露天風呂。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== メインスポット詳細コンテナ ==================== -->
+  <main class="space-y-24 sm:space-y-32 pb-24">
+
+    <!-- =================================================================
+         1. 道後温泉（DOGO ONSEN）
+    ================================================================== -->
+    <article id="dogo" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="gsap-reveal bg-white rounded-3xl shadow-md border border-kincha/20 overflow-hidden">
+        
+        <!-- スポットヘッダー帯 -->
+        <div class="bg-ai text-washi p-8 sm:p-12 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <div class="flex items-center gap-3 mb-3">
+                <span class="px-3 py-1 rounded-full bg-shu text-white text-xs font-bold tracking-wider">01</span>
+                <span data-i18n="dogoLocation" class="text-amber-200 text-sm font-medium tracking-widest">愛媛県松山市 / Ehime Prefecture</span>
+              </div>
+              <h2 data-i18n="dogoTitle" class="font-serifJa text-3xl sm:text-5xl font-bold text-white tracking-wide">
+                道後温泉（どうごおんせん）
+              </h2>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm px-5 py-3 rounded-2xl border border-white/15 text-sm">
+              <span class="text-amber-200 block text-xs mb-0.5" data-i18n="labelSpringQuality">主な泉質・効能</span>
+              <span data-i18n="dogoQuality" class="font-medium text-white">アルカリ性単純温泉（美肌の湯・神経痛・疲労回復）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 lg:p-14 space-y-12">
+          
+          <!-- 歴史と由来（長文） -->
+          <section>
+            <h3 data-i18n="secHistory" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>歴史と由来</span>
+            </h3>
+            <div class="space-y-5 text-sumiLight text-base sm:text-lg leading-loose">
+              <p data-i18n="dogoHist1">
+                道後温泉の歴史は神話の時代へと遡り、約3,000年もの歳月を誇る日本最古級の温泉地です。『伊予国風土記』逸文には、大国主命（おおくにぬしのみこと）が病に倒れた少彦名命（すくなひこなのみこと）を道後の湯に浸したところ、たちまち元気を取り戻して石の上で舞い踊ったという「玉の石」の伝承が記されています。また、足を傷めた一羽の白鷺（しらさぎ）が岩間から湧き出る湯に毎日足を浸して傷を癒やしたという「白鷺伝説」も広く語り継がれています。
+              </p>
+              <p data-i18n="dogoHist2">
+                歴史文献における確かな記録としては、596年（推古天皇4年）に聖徳太子が伊予の湯（道後温泉）を訪れ、その素晴らしい景観と湯の恵みを讃えて碑文を残したことが『日本書紀』に記されています。その後も斉明天皇や天智天皇、額田王など多くの皇族や歌人が訪れ、『万葉集』にも数々の歌が詠まれました。明治時代に入ると、1894年（明治27年）に初代道後湯之町町長・伊佐庭如矢の尽力で現在の「道後温泉本館」が改築され、夏目漱石の小説『坊っちゃん』の舞台となったことで全国的な名声を確立しました。
+              </p>
+            </div>
+          </section>
+
+          <!-- 画像ギャラリー（3枚の和風ビジュアルカード） -->
+          <section>
+            <h3 data-i18n="secGallery" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>情景ギャラリー</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- 画像1：道後温泉本館 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#232D36] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#1F2B36"/>
+                    <circle cx="310" cy="70" r="32" fill="#F6E6B4" opacity="0.9"/>
+                    <!-- 木造三層楼の建築イラスト -->
+                    <path d="M40,210 Q200,175 360,210 L345,222 L55,222 Z" fill="#14181C"/>
+                    <path d="M75,162 Q200,132 325,162 L310,174 L90,174 Z" fill="#14181C"/>
+                    <path d="M135,115 Q200,92 265,115 L252,126 L148,126 Z" fill="#B83B2A"/>
+                    <rect x="160" y="126" width="80" height="36" fill="#2A2421"/>
+                    <rect x="172" y="132" width="18" height="22" fill="#F5B041"/>
+                    <rect x="210" y="132" width="18" height="22" fill="#F5B041"/>
+                    <rect x="70" y="222" width="260" height="78" fill="#26201D"/>
+                    <rect x="105" y="176" width="35" height="28" fill="#F5B041" opacity="0.85"/>
+                    <rect x="182" y="176" width="35" height="28" fill="#F5B041" opacity="0.9"/>
+                    <rect x="260" y="176" width="35" height="28" fill="#F5B041" opacity="0.85"/>
+                    <rect x="130" y="238" width="140" height="62" fill="#E69D38" opacity="0.7"/>
+                    <line x1="165" y1="238" x2="165" y2="300" stroke="#1F1E1C" stroke-width="3"/>
+                    <line x1="200" y1="238" x2="200" y2="300" stroke="#1F1E1C" stroke-width="3"/>
+                    <line x1="235" y1="238" x2="235" y2="300" stroke="#1F1E1C" stroke-width="3"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="dogoImg1">
+                  国の重要文化財「道後温泉本館」と振鷺閣の赤いギヤマンガラス
+                </figcaption>
+              </figure>
+
+              <!-- 画像2：湯玉と白鷺伝説 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#2E4A52] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="onsenWater" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#4A8B94"/>
+                        <stop offset="100%" stop-color="#224E57"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="400" height="300" fill="#EAE3D2"/>
+                    <!-- 湯船と波紋 -->
+                    <rect x="0" y="140" width="400" height="160" fill="url(#onsenWater)"/>
+                    <ellipse cx="200" cy="210" rx="130" ry="26" fill="none" stroke="#A3D5DC" stroke-width="2" opacity="0.7"/>
+                    <ellipse cx="200" cy="210" rx="85" ry="16" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.8"/>
+                    <!-- 羽ばたく白鷺シルエット -->
+                    <path d="M165,120 Q190,75 230,90 Q210,105 245,115 Q205,125 185,145 Q175,130 165,120 Z" fill="#FFFFFF"/>
+                    <path d="M230,90 L248,86 L233,96 Z" fill="#D97724"/>
+                    <!-- 湯けむり曲線 -->
+                    <path d="M110,180 Q95,130 120,90 T110,20" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+                    <path d="M290,190 Q310,140 285,100 T295,30" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="dogoImg2">
+                  傷を癒やした白鷺の伝説が息づく、無加温・無加水の源泉かけ流し
+                </figcaption>
+              </figure>
+
+              <!-- 画像3：ハイカラ通りと坊っちゃん列車 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#3B2E2A] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#F2E6D5"/>
+                    <!-- 夕暮れの空 -->
+                    <rect width="400" height="190" fill="#E8A96B"/>
+                    <circle cx="90" cy="95" r="45" fill="#F9E0A2" opacity="0.85"/>
+                    <!-- 坊っちゃん列車イラスト -->
+                    <rect x="70" y="195" width="260" height="14" fill="#3D3532"/>
+                    <rect x="110" y="135" width="110" height="55" rx="6" fill="#2A3B32"/>
+                    <rect x="225" y="148" width="85" height="42" rx="4" fill="#1F2421"/>
+                    <rect x="275" y="118" width="16" height="32" fill="#1F2421"/>
+                    <rect x="125" y="148" width="22" height="22" fill="#F7D08A"/>
+                    <rect x="155" y="148" width="22" height="22" fill="#F7D08A"/>
+                    <rect x="185" y="148" width="22" height="22" fill="#F7D08A"/>
+                    <circle cx="135" cy="195" r="14" fill="#B83B2A" stroke="#1F1E1C" stroke-width="3"/>
+                    <circle cx="195" cy="195" r="14" fill="#B83B2A" stroke="#1F1E1C" stroke-width="3"/>
+                    <circle cx="248" cy="195" r="16" fill="#B83B2A" stroke="#1F1E1C" stroke-width="3"/>
+                    <circle cx="288" cy="195" r="16" fill="#B83B2A" stroke="#1F1E1C" stroke-width="3"/>
+                    <!-- 煙 -->
+                    <circle cx="280" cy="98" r="14" fill="#FFFFFF" opacity="0.7"/>
+                    <circle cx="262" cy="80" r="18" fill="#FFFFFF" opacity="0.5"/>
+                    <circle cx="240" cy="65" r="22" fill="#FFFFFF" opacity="0.3"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="dogoImg3">
+                  明治の情緒を残すレトロな「坊っちゃん列車」と温泉街のアーケード散策
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <!-- 見どころ・外湯文化 -->
+          <section>
+            <h3 data-i18n="secHighlights" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>見どころ・外湯文化</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="dogoSpot1Title" class="font-serifJa text-lg font-bold text-shu mb-3">1. 道後温泉本館と「神の湯」</h4>
+                <p data-i18n="dogoSpot1Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  日本の公衆浴場として初めて国の重要文化財に指定された木造三層楼の共同浴場。重厚な花崗岩の湯釜から湧き出る「神の湯」や、皇室専用浴室「又新殿（ゆうしんでん）」の見学など、歴史建築の中で入浴できる稀有な体験が味わえます。
+                </p>
+              </div>
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="dogoSpot2Title" class="font-serifJa text-lg font-bold text-shu mb-3">2. 飛鳥乃湯泉（あすかのゆ）と椿の湯</h4>
+                <p data-i18n="dogoSpot2Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  飛鳥時代の建築様式を取り入れ、愛媛の伝統工芸（砥部焼の陶板壁画や今治タオル）で彩られた「飛鳥乃湯泉」と、地元の人々に愛される「椿の湯」。浴衣姿で湯かごを手に3つの外湯を巡るのが道後ならではの楽しみです。
+                </p>
+              </div>
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="dogoSpot3Title" class="font-serifJa text-lg font-bold text-shu mb-3">3. 道後ハイカラ通りと湯上がりグルメ</h4>
+                <p data-i18n="dogoSpot3Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  道後温泉駅から本館まで続く約250mのL字型アーケード商店街。揚げたての宇和島じゃこ天、愛媛みかんジュースの蛇口体験、夏目漱石ゆかりの「坊っちゃん団子」など、湯上がりの食べ歩きが充実しています。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- アクセス・地図セクション -->
+          <section class="bg-washiDark/70 rounded-2xl p-6 sm:p-8 border border-kincha/20">
+            <h3 data-i18n="secMap" class="font-serifJa text-xl font-bold text-sumi flex items-center gap-2.5 mb-5">
+              <svg class="w-5 h-5 text-shu" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>アクセス・周辺マップ</span>
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 rounded-xl overflow-hidden shadow-inner border border-kincha/25 h-64 sm:h-80">
+                <iframe 
+                  class="w-full h-full map-frame"
+                  title="道後温泉 地図"
+                  src="https://maps.google.com/maps?q=道後温泉本館&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="p-4 rounded-xl bg-white/90 border border-kincha/15">
+                  <span class="text-xs font-bold text-shu uppercase block mb-1" data-i18n="labelAccess">主要アクセス</span>
+                  <p data-i18n="dogoAccess" class="text-sm text-sumi leading-relaxed">
+                    JR松山駅から伊予鉄道市内電車（路面電車）で約25分、「道後温泉駅」下車徒歩約5分。松山空港からはリムジンバスで約40分。
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-white/90 border border-kincha/15">
+                  <span class="text-xs font-bold text-kincha uppercase block mb-1" data-i18n="labelWalkTip">周辺散策のポイント</span>
+                  <p data-i18n="dogoWalkTip" class="text-sm text-sumiLight leading-relaxed">
+                    駅前の「坊っちゃんカラクリ時計」は1時間ごと（土日祝は30分ごと）に小説の登場人物が現れます。本館裏手の高台「空の散歩道」からは本館の屋根と足湯を一望できます。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </article>
+
+    <!-- =================================================================
+         2. 有馬温泉（ARIMA ONSEN）
+    ================================================================== -->
+    <article id="arima" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="gsap-reveal bg-white rounded-3xl shadow-md border border-kincha/20 overflow-hidden">
+        
+        <!-- スポットヘッダー帯 -->
+        <div class="bg-[#4A2520] text-washi p-8 sm:p-12 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <div class="flex items-center gap-3 mb-3">
+                <span class="px-3 py-1 rounded-full bg-kincha text-white text-xs font-bold tracking-wider">02</span>
+                <span data-i18n="arimaLocation" class="text-amber-200 text-sm font-medium tracking-widest">兵庫県神戸市北区 / Hyogo Prefecture</span>
+              </div>
+              <h2 data-i18n="arimaTitle" class="font-serifJa text-3xl sm:text-5xl font-bold text-white tracking-wide">
+                有馬温泉（ありまおんせん）
+              </h2>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm px-5 py-3 rounded-2xl border border-white/15 text-sm">
+              <span class="text-amber-200 block text-xs mb-0.5" data-i18n="labelSpringQuality">主な泉質・効能</span>
+              <span data-i18n="arimaQuality" class="font-medium text-white">含鉄ナトリウム塩化物強塩高温泉（金泉）・炭酸泉（銀泉）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 lg:p-14 space-y-12">
+          
+          <!-- 歴史と由来（長文） -->
+          <section>
+            <h3 data-i18n="secHistory" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>歴史と由来</span>
+            </h3>
+            <div class="space-y-5 text-sumiLight text-base sm:text-lg leading-loose">
+              <p data-i18n="arimaHist1">
+                六甲山地の北側、深い緑に抱かれた渓谷に位置する有馬温泉は、「日本三古湯」と「日本三名泉」の双方に名を連ねる唯一の温泉地です。神話の時代、大己貴命（おおなむちのみこと）と少彦名命が有馬の地を訪れた際、傷ついた三羽の烏（カラス）が赤い水たまりで傷を癒やしているのを見て温泉を発見したという伝承が残っています。『日本書紀』には631年（舒明天皇3年）に舒明天皇が約3ヶ月間滞在されたことが記され、続いて孝徳天皇も度々行幸されるなど、都に近い「天皇の湯」として繁栄しました。
+              </p>
+              <p data-i18n="arimaHist2">
+                鎌倉時代には大洪水で荒廃した有馬を、高僧・仁西上人が復興し「十二の坊」と呼ばれる宿坊を整備しました。そして戦国時代、有馬温泉をこよなく愛したのが天下人・豊臣秀吉です。秀吉は正室のねね（北政所）とともに何度も湯治に訪れ、大規模な改修工事を行って現在の温泉街の礎を築きました。湯治場でありながら茶会や連歌会が催される文化サロンとしての側面も持ち、現代でも「関西の奥座敷」として格調高い老舗旅館が軒を連ねています。
+              </p>
+            </div>
+          </section>
+
+          <!-- 画像ギャラリー（3枚の和風ビジュアルカード） -->
+          <section>
+            <h3 data-i18n="secGallery" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>情景ギャラリー</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- 画像1：赤褐色の金泉と銀泉 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#3D251E] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#2B211E"/>
+                    <!-- 金泉の岩風呂表現 -->
+                    <path d="M0,120 Q120,105 240,125 T400,115 L400,300 L0,300 Z" fill="#A64B2A"/>
+                    <ellipse cx="200" cy="200" rx="150" ry="38" fill="#C45D35" opacity="0.8"/>
+                    <ellipse cx="200" cy="200" rx="95" ry="22" fill="#D97448" opacity="0.7"/>
+                    <!-- 岩組み -->
+                    <ellipse cx="60" cy="130" rx="55" ry="32" fill="#4A4440"/>
+                    <ellipse cx="340" cy="125" rx="65" ry="36" fill="#3D3835"/>
+                    <ellipse cx="180" cy="115" rx="45" ry="22" fill="#57504B"/>
+                    <!-- 竹の湯口 -->
+                    <rect x="75" y="100" width="55" height="12" rx="4" transform="rotate(15 75 100)" fill="#6B8E4E"/>
+                    <path d="M126,116 Q135,145 132,175" stroke="#E89E78" stroke-width="5" fill="none" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="arimaImg1">
+                  鉄分と塩分を豊富に含み空気に触れて赤褐色に輝く名湯「金泉」
+                </figcaption>
+              </figure>
+
+              <!-- 画像2：ねね橋と有馬川の紅葉 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#2F3E34] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#F4EDE2"/>
+                    <!-- 有馬川の水面 -->
+                    <rect x="0" y="195" width="400" height="105" fill="#4A707A"/>
+                    <!-- 朱塗りのねね橋 -->
+                    <path d="M30,195 Q200,130 370,195" fill="none" stroke="#B83B2A" stroke-width="14"/>
+                    <path d="M30,175 Q200,110 370,175" fill="none" stroke="#B83B2A" stroke-width="5"/>
+                    <line x1="110" y1="145" x2="110" y2="175" stroke="#B83B2A" stroke-width="4"/>
+                    <line x1="200" y1="138" x2="200" y2="165" stroke="#B83B2A" stroke-width="4"/>
+                    <line x1="290" y1="145" x2="290" y2="175" stroke="#B83B2A" stroke-width="4"/>
+                    <!-- 紅葉の葉群 -->
+                    <circle cx="55" cy="75" r="45" fill="#C94A2C" opacity="0.9"/>
+                    <circle cx="105" cy="55" r="38" fill="#E07A38" opacity="0.85"/>
+                    <circle cx="345" cy="80" r="48" fill="#B83B2A" opacity="0.9"/>
+                    <circle cx="295" cy="60" r="35" fill="#D98A3C" opacity="0.85"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="arimaImg2">
+                  有馬川親水公園に架かる朱塗りの「ねね橋」と四季折々の渓谷美
+                </figcaption>
+              </figure>
+
+              <!-- 画像3：湯本坂の情緒ある街並み -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#3A3532] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" fill="#E6DEC8"/>
+                    <!-- 石畳の坂道 -->
+                    <polygon points="120,300 280,300 225,130 175,130" fill="#8C857B"/>
+                    <!-- 左右の格子戸町家 -->
+                    <polygon points="0,40 175,110 175,300 0,300" fill="#3B312B"/>
+                    <polygon points="400,40 225,110 225,300 400,300" fill="#2E2621"/>
+                    <!-- 提灯の灯り -->
+                    <ellipse cx="155" cy="145" rx="9" ry="13" fill="#E85D3F"/>
+                    <ellipse cx="245" cy="145" rx="9" ry="13" fill="#E85D3F"/>
+                    <ellipse cx="135" cy="175" rx="11" ry="16" fill="#F2B84B"/>
+                    <ellipse cx="265" cy="175" rx="11" ry="16" fill="#F2B84B"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="arimaImg3">
+                  格子戸の町家と炭酸せんべいの甘い香りが漂う「湯本坂」の散策路
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <!-- 見どころ・外湯文化 -->
+          <section>
+            <h3 data-i18n="secHighlights" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>見どころ・外湯文化</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="arimaSpot1Title" class="font-serifJa text-lg font-bold text-shu mb-3">1. 二つの外湯「金の湯」と「銀の湯」</h4>
+                <p data-i18n="arimaSpot1Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  環境省指定の療養泉9成分のうち7つを含む世界的にも珍しい有馬のお湯。鉄分と塩分で赤茶色に濁り保温効果抜群の「金の湯」と、無色透明でさらりとした炭酸泉・ラジウム泉の「銀の湯」を、外湯めぐり券で入り比べることができます。
+                </p>
+              </div>
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="arimaSpot2Title" class="font-serifJa text-lg font-bold text-shu mb-3">2. 泉源めぐりと太閤の湯殿館</h4>
+                <p data-i18n="arimaSpot2Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  街のあちこちから白い湯けむりが立ち昇る「天神泉源」や「妬（うわなり）泉源」などの源泉櫓（やぐら）を歩いて巡れます。また「太閤の湯殿館」では、秀吉が実際に造らせた蒸し風呂や岩風呂の遺構を間近に見学できます。
+                </p>
+              </div>
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="arimaSpot3Title" class="font-serifJa text-lg font-bold text-shu mb-3">3. 湯本坂の食べ歩きと炭酸せんべい</h4>
+                <p data-i18n="arimaSpot3Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  かつての有馬本街道である「湯本坂」には、有馬の炭酸水を使って焼き上げる名物「炭酸せんべい」の老舗が並びます。賞味期限わずか5秒の焼き立て「なま炭酸せんべい」や、有馬サイダー、山椒を使った有馬煮などグルメも魅力です。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- アクセス・地図セクション -->
+          <section class="bg-washiDark/70 rounded-2xl p-6 sm:p-8 border border-kincha/20">
+            <h3 data-i18n="secMap" class="font-serifJa text-xl font-bold text-sumi flex items-center gap-2.5 mb-5">
+              <svg class="w-5 h-5 text-shu" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>アクセス・周辺マップ</span>
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 rounded-xl overflow-hidden shadow-inner border border-kincha/25 h-64 sm:h-80">
+                <iframe 
+                  class="w-full h-full map-frame"
+                  title="有馬温泉 地図"
+                  src="https://maps.google.com/maps?q=有馬温泉+金の湯&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="p-4 rounded-xl bg-white/90 border border-kincha/15">
+                  <span class="text-xs font-bold text-shu uppercase block mb-1" data-i18n="labelAccess">主要アクセス</span>
+                  <p data-i18n="arimaAccess" class="text-sm text-sumi leading-relaxed">
+                    JR新神戸駅・三宮駅から神戸市営地下鉄と神戸電鉄を乗り継ぎ約30分、「有馬温泉駅」下車すぐ。大阪（梅田）からは直通高速バスで約60分。
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-white/90 border border-kincha/15">
+                  <span class="text-xs font-bold text-kincha uppercase block mb-1" data-i18n="labelWalkTip">周辺散策のポイント</span>
+                  <p data-i18n="arimaWalkTip" class="text-sm text-sumiLight leading-relaxed">
+                    坂道と細い路地が多いため歩きやすい靴がおすすめです。六甲有馬ロープウェーを利用すれば、六甲山頂からの1,000万ドルの夜景観光とも簡単に組み合わせられます。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </article>
+
+    <!-- =================================================================
+         3. 白浜温泉（SHIRAHAMA ONSEN）
+    ================================================================== -->
+    <article id="shirahama" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="gsap-reveal bg-white rounded-3xl shadow-md border border-kincha/20 overflow-hidden">
+        
+        <!-- スポットヘッダー帯 -->
+        <div class="bg-[#1D4E5F] text-washi p-8 sm:p-12 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <div class="flex items-center gap-3 mb-3">
+                <span class="px-3 py-1 rounded-full bg-shu text-white text-xs font-bold tracking-wider">03</span>
+                <span data-i18n="shirahamaLocation" class="text-amber-200 text-sm font-medium tracking-widest">和歌山県西牟婁郡白浜町 / Wakayama Prefecture</span>
+              </div>
+              <h2 data-i18n="shirahamaTitle" class="font-serifJa text-3xl sm:text-5xl font-bold text-white tracking-wide">
+                白浜温泉（しらはまおんせん）
+              </h2>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm px-5 py-3 rounded-2xl border border-white/15 text-sm">
+              <span class="text-amber-200 block text-xs mb-0.5" data-i18n="labelSpringQuality">主な泉質・効能</span>
+              <span data-i18n="shirahamaQuality" class="font-medium text-white">ナトリウム-塩化物泉・炭酸水素塩泉（切り傷・冷え性・美肌）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-10 lg:p-14 space-y-12">
+          
+          <!-- 歴史と由来（長文） -->
+          <section>
+            <h3 data-i18n="secHistory" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>歴史と由来</span>
+            </h3>
+            <div class="space-y-5 text-sumiLight text-base sm:text-lg leading-loose">
+              <p data-i18n="shirahamaHist1">
+                紀伊半島の南西端、紺碧の太平洋に面した白浜温泉は、かつて「牟婁（むろ）の温湯（ゆ）」または「紀の温湯」と呼ばれ、飛鳥時代・奈良時代から都の人々に憧れられた海辺の古湯です。『日本書紀』には658年（斉明天皇4年）に斉明天皇が、続いて天智天皇や持統天皇、文武天皇など歴代の天皇が遥々船や陸路で行幸された記録が数多く残されています。
+              </p>
+              <p data-i18n="shirahamaHist2">
+                また『万葉集』には、有間皇子（ありまのみこ）や柿本人麻呂、山上憶良らがこの地を訪れて詠んだ和歌が収められており、黒潮が打ち寄せる雄大な海の景色とともに詠い継がれてきました。江戸時代には紀州徳川家の保護のもとで湯治場として栄え、昭和以降は真っ白な砂浜「白良浜」と豊富な湯量を誇る南紀随一のリゾート温泉地へと発展しました。1,350年以上の歴史を誇る波打ち際の露天風呂「崎の湯」は、万葉の時代と変わらぬ大海原の絶景を今に伝えています。
+              </p>
+            </div>
+          </section>
+
+          <!-- 画像ギャラリー（3枚の和風ビジュアルカード） -->
+          <section>
+            <h3 data-i18n="secGallery" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>情景ギャラリー</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- 画像1：波打ち際の露天風呂「崎の湯」 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#1B4965] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="150" fill="#70B5D6"/>
+                    <circle cx="320" cy="55" r="28" fill="#FFF7D6" opacity="0.9"/>
+                    <!-- 水平線と太平洋 -->
+                    <rect x="0" y="150" width="400" height="150" fill="#1B6B93"/>
+                    <path d="M0,175 Q100,165 200,175 T400,175" stroke="#89CFF0" stroke-width="2" fill="none"/>
+                    <path d="M0,195 Q100,185 200,195 T400,195" stroke="#FFFFFF" stroke-width="2.5" fill="none" opacity="0.7"/>
+                    <!-- 海岸の岩場と湯船 -->
+                    <path d="M0,210 Q140,185 260,220 L310,300 L0,300 Z" fill="#4A4642"/>
+                    <ellipse cx="120" cy="245" rx="85" ry="26" fill="#63B3B8"/>
+                    <path d="M90,235 Q80,205 95,185" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.6"/>
+                    <path d="M145,235 Q155,205 140,185" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.6"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="shirahamaImg1">
+                  太平洋の荒波がすぐ目の前に迫る万葉ゆかりの露天風呂「崎の湯」
+                </figcaption>
+              </figure>
+
+              <!-- 画像2：円月島と夕景 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#D96B27] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3B2848"/>
+                        <stop offset="55%" stop-color="#D95D39"/>
+                        <stop offset="100%" stop-color="#F7B267"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="400" height="190" fill="url(#sunsetSky)"/>
+                    <rect x="0" y="190" width="400" height="110" fill="#2A364F"/>
+                    <!-- 夕日 -->
+                    <circle cx="200" cy="145" r="24" fill="#FFF3B0"/>
+                    <!-- 円月島のシルエット（中央の海蝕洞） -->
+                    <path d="M80,190 Q110,120 160,115 Q200,110 240,115 Q290,125 320,190 L232,190 A32,32 0 1,0 168,190 Z" fill="#1A181B"/>
+                    <!-- 海面の反射 -->
+                    <ellipse cx="200" cy="220" rx="45" ry="6" fill="#F7B267" opacity="0.7"/>
+                    <ellipse cx="200" cy="245" rx="65" ry="8" fill="#F7B267" opacity="0.5"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="shirahamaImg2">
+                  海蝕洞のぽっかり空いた穴に夕日が重なる白浜のシンボル「円月島」
+                </figcaption>
+              </figure>
+
+              <!-- 画像3：白良浜と足湯 -->
+              <figure class="gsap-card group rounded-2xl overflow-hidden bg-washi border border-kincha/20 shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-[#4EA8DE] relative">
+                  <svg viewBox="0 0 400 300" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="140" fill="#90E0EF"/>
+                    <!-- エメラルドグリーンの海 -->
+                    <path d="M0,140 L400,140 L400,210 Q250,195 0,220 Z" fill="#0096C7"/>
+                    <path d="M0,215 Q250,190 400,205 L400,222 Q250,208 0,232 Z" fill="#FFFFFF" opacity="0.85"/>
+                    <!-- 真っ白な石英砂のビーチ -->
+                    <path d="M0,225 Q250,202 400,215 L400,300 L0,300 Z" fill="#FAF8F5"/>
+                    <!-- 和傘風のパラソル -->
+                    <path d="M90,220 L130,175 L170,220 Z" fill="#B83B2A"/>
+                    <line x1="130" y1="220" x2="130" y2="265" stroke="#5C4033" stroke-width="3"/>
+                  </svg>
+                </div>
+                <figcaption class="p-4 text-sm text-sumi font-medium" data-i18n="shirahamaImg3">
+                  真っ白な砂浜「白良浜」のすぐそばで楽しめる水着混浴露天風呂「しらすな」
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <!-- 見どころ・外湯文化 -->
+          <section>
+            <h3 data-i18n="secHighlights" class="font-serifJa text-2xl font-bold text-sumi flex items-center gap-3 mb-6 pb-3 border-b border-kincha/25">
+              <span class="w-2.5 h-2.5 rotate-45 bg-shu inline-block"></span>
+              <span>見どころ・外湯文化</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="shirahamaSpot1Title" class="font-serifJa text-lg font-bold text-shu mb-3">1. 海まで約10mの絶景露天風呂「崎の湯」</h4>
+                <p data-i18n="shirahamaSpot1Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  万葉集にも詠まれた湯崎七湯の中で唯一現存する歴史ある外湯。湯船と太平洋を隔てる柵はなく、岩場に砕け散る白い波しぶきと潮風を肌で感じながら、雄大な水平線を独り占めする野趣あふれる入浴が楽しめます。
+                </p>
+              </div>
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="shirahamaSpot2Title" class="font-serifJa text-lg font-bold text-shu mb-3">2. 昭和レトロな公衆浴場「牟婁の湯」</h4>
+                <p data-i18n="shirahamaSpot2Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  地元の人々も毎日通う共同浴場「牟婁の湯」では、白浜を代表する2つの源泉（「砿湯（まぶゆ）」と「行幸（みゆき）源泉」）を一度に堪能できます。硫黄の香りが漂う白濁湯と塩化物泉の入り比べが人気です。
+                </p>
+              </div>
+              <div class="gsap-card p-6 rounded-2xl bg-washi/80 border border-kincha/20">
+                <h4 data-i18n="shirahamaSpot3Title" class="font-serifJa text-lg font-bold text-shu mb-3">3. 千畳敷・三段壁のダイナミックな海岸美</h4>
+                <p data-i18n="shirahamaSpot3Desc" class="text-sm sm:text-base text-sumiLight leading-relaxed">
+                  温泉街のすぐ近くには、長い年月をかけて波に浸食された大岩盤「千畳敷」や、高さ50mの断崖絶壁「三段壁」など、南紀熊野ジオパークならではの絶景が点在。湯上がりには新鮮な紀州の海の幸も味わえます。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- アクセス・地図セクション -->
+          <section class="bg-washiDark/70 rounded-2xl p-6 sm:p-8 border border-kincha/20">
+            <h3 data-i18n="secMap" class="font-serifJa text-xl font-bold text-sumi flex items-center gap-2.5 mb-5">
+              <svg class="w-5 h-5 text-shu" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>アクセス・周辺マップ</span>
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 rounded-xl overflow-hidden shadow-inner border border-kincha/25 h-64 sm:h-80">
+                <iframe 
+                  class="w-full h-full map-frame"
+                  title="白浜温泉 地図"
+                  src="https://maps.google.com/maps?q=白浜温泉+崎の湯&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+              </div>
+              <div class="lg:col-span-5 space-y-4">
+                <div class="p-4 rounded-xl bg-white/90 border border-kincha/15">
+                  <span class="text-xs font-bold text-shu uppercase block mb-1" data-i18n="labelAccess">主要アクセス</span>
+                  <p data-i18n="shirahamaAccess" class="text-sm text-sumi leading-relaxed">
+                    JR新大阪駅から特急「くろしお」で約2時間15分、「白浜駅」下車、路線バスで約15分。羽田空港からは南紀白浜空港まで約75分、空港から温泉街まで車で約10分。
+                  </p>
+                </div>
+                <div class="p-4 rounded-xl bg-white/90 border border-kincha/15">
+                  <span class="text-xs font-bold text-kincha uppercase block mb-1" data-i18n="labelWalkTip">周辺散策のポイント</span>
+                  <p data-i18n="shirahamaWalkTip" class="text-sm text-sumiLight leading-relaxed">
+                    温泉街には6ヶ所の無料足湯が点在しており、タオル持参で「足湯横丁」巡りが楽しめます。夕暮れ時は円月島付近の海岸線から眺める落日が格別です。
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- ==================== フッター ==================== -->
+  <footer class="bg-sumi text-washi/80 py-14 px-4 sm:px-6 lg:px-8 border-t border-kincha/30">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+      <div class="text-center md:text-left">
+        <div class="flex items-center justify-center md:justify-start gap-3 mb-3">
+          <span class="w-8 h-8 rounded-full bg-shu text-white flex items-center justify-center font-serifJa font-bold text-sm">湯</span>
+          <span data-i18n="siteTitle" class="font-serifJa text-xl font-bold text-white tracking-wider">日本三古湯 紀行</span>
+        </div>
+        <p data-i18n="footerNote" class="text-xs sm:text-sm text-washi/60 max-w-md leading-relaxed">
+          道後温泉・有馬温泉・白浜温泉――千三百年以上の歴史を紡ぐ日本の名湯文化を世界へ伝える観光ガイドサイトです。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-6 text-sm">
+        <a href="#top" data-i18n="navTop" class="hover:text-amber-300 transition-colors">トップへ戻る</a>
+        <a href="#dogo" data-i18n="navDogo" class="hover:text-amber-300 transition-colors">道後温泉</a>
+        <a href="#arima" data-i18n="navArima" class="hover:text-amber-300 transition-colors">有馬温泉</a>
+        <a href="#shirahama" data-i18n="navShirahama" class="hover:text-amber-300 transition-colors">白浜温泉</a>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto mt-10 pt-6 border-t border-white/10 text-center text-xs text-washi/40">
+      &copy; 2026 Nihon Sankoto Travel Guide. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- ==================== 多言語データ＆GSAPアニメーション制御スクリプト ==================== -->
+  <script>
+    // 3言語（ja / ko / es-ES）の完全翻訳辞書
+    const translations = {
+      ja: {
+        docTitle: "日本三古湯 紀行 | 千三百年を超える湯けむりと歴史の物語",
+        navBrand: "日本三古湯 紀行",
+        navIntro: "三古湯とは",
+        navDogo: "道後温泉",
+        navArima: "有馬温泉",
+        navShirahama: "白浜温泉",
+        navTop: "トップへ戻る",
+
+        heroBadge: "日本書紀・万葉集に刻まれた名湯",
+        siteTitle: "日本三古湯 紀行",
+        tagline: "千三百年を超える湯けむりと歴史の物語",
+        leadText: "『日本書紀』や『万葉集』にも謳われた日本最古の三つの名湯、道後・有馬・白浜。神話の時代から皇族や文豪たちに愛され続けてきた湯けむりの街を巡り、悠久の歴史と極上の癒やしに触れる旅へご案内します。",
+        btnExplore: "三古湯を巡る",
+        btnAbout: "日本三古湯の由来",
+
+        introSub: "ABOUT ANCIENT HOT SPRINGS",
+        introTitle: "日本の湯治文化の原点「日本三古湯」",
+        introPara1: "「日本三古湯（にほんさんことう）」とは、日本最古の正史である『日本書紀』や現存最古の和歌集『万葉集』などの古典文学にその名が記され、1,300年以上の途切れることのない歴史を持つ三つの温泉地を指します。具体的には、愛媛県の「道後温泉」、兵庫県の「有馬温泉」、和歌山県の「白浜温泉」の三湯が広く知られています。",
+        introPara2: "単なる保養地にとどまらず、古来より歴代の天皇や皇族が「行幸（ぎょうこう）」と呼ばれる旅で訪れ、戦国時代には武将たちが傷を癒やし、近代以降は多くの文人墨客が名作の構想を練った舞台でもあります。それぞれの温泉地には、地域の人々が日常的に入浴する「外湯（共同浴場）」の文化が今も息づいており、訪れる旅人を温かく迎え入れています。",
+
+        dogoPref: "愛媛県松山市",
+        dogoName: "道後温泉",
+        dogoSummary: "約3,000年の歴史と白鷺伝説。重要文化財の本館と文学の香り漂う名湯。",
+        arimaPref: "兵庫県神戸市",
+        arimaName: "有馬温泉",
+        arimaSummary: "豊臣秀吉が愛した関西の奥座敷。赤褐色の「金泉」と透明な「銀泉」の二湯。",
+        shirahamaPref: "和歌山県白浜町",
+        shirahamaName: "白浜温泉",
+        shirahamaSummary: "飛鳥・奈良の天皇が行幸した海辺の古湯。太平洋を望む絶景露天風呂。",
+
+        secHistory: "歴史と由来",
+        secGallery: "情景ギャラリー",
+        secHighlights: "見どころ・外湯文化",
+        secMap: "アクセス・周辺マップ",
+        labelSpringQuality: "主な泉質・効能",
+        labelAccess: "主要アクセス",
+        labelWalkTip: "周辺散策のポイント",
+
+        // 道後温泉
+        dogoLocation: "愛媛県松山市 / Ehime Prefecture",
+        dogoTitle: "道後温泉（どうごおんせん）",
+        dogoQuality: "アルカリ性単純温泉（美肌の湯・神経痛・疲労回復）",
+        dogoHist1: "道後温泉の歴史は神話の時代へと遡り、約3,000年もの歳月を誇る日本最古級の温泉地です。『伊予国風土記』逸文には、大国主命（おおくにぬしのみこと）が病に倒れた少彦名命（すくなひこなのみこと）を道後の湯に浸したところ、たちまち元気を取り戻して石の上で舞い踊ったという「玉の石」の伝承が記されています。また、足を傷めた一羽の白鷺（しらさぎ）が岩間から湧き出る湯に毎日足を浸して傷を癒やしたという「白鷺伝説」も広く語り継がれています。",
+        dogoHist2: "歴史文献における確かな記録としては、596年（推古天皇4年）に聖徳太子が伊予の湯（道後温泉）を訪れ、その素晴らしい景観と湯の恵みを讃えて碑文を残したことが『日本書紀』に記されています。その後も斉明天皇や天智天皇、額田王など多くの皇族や歌人が訪れ、『万葉集』にも数々の歌が詠まれました。明治時代に入ると、1894年（明治27年）に初代道後湯之町町長・伊佐庭如矢の尽力で現在の「道後温泉本館」が改築され、夏目漱石の小説『坊っちゃん』の舞台となったことで全国的な名声を確立しました。",
+        dogoImg1: "国の重要文化財「道後温泉本館」と振鷺閣の赤いギヤマンガラス",
+        dogoImg2: "傷を癒やした白鷺の伝説が息づく、無加温・無加水の源泉かけ流し",
+        dogoImg3: "明治の情緒を残すレトロな「坊っちゃん列車」と温泉街のアーケード散策",
+        dogoSpot1Title: "1. 道後温泉本館と「神の湯」",
+        dogoSpot1Desc: "日本の公衆浴場として初めて国の重要文化財に指定された木造三層楼の共同浴場。重厚な花崗岩の湯釜から湧き出る「神の湯」や、皇室専用浴室「又新殿（ゆうしんでん）」の見学など、歴史建築の中で入浴できる稀有な体験が味わえます。",
+        dogoSpot2Title: "2. 飛鳥乃湯泉（あすかのゆ）と椿の湯",
+        dogoSpot2Desc: "飛鳥時代の建築様式を取り入れ、愛媛の伝統工芸（砥部焼の陶板壁画や今治タオル）で彩られた「飛鳥乃湯泉」と、地元の人々に愛される「椿の湯」。浴衣姿で湯かごを手に3つの外湯を巡るのが道後ならではの楽しみです。",
+        dogoSpot3Title: "3. 道後ハイカラ通りと湯上がりグルメ",
+        dogoSpot3Desc: "道後温泉駅から本館まで続く約250mのL字型アーケード商店街。揚げたての宇和島じゃこ天、愛媛みかんジュースの蛇口体験、夏目漱石ゆかりの「坊っちゃん団子」など、湯上がりの食べ歩きが充実しています。",
+        dogoAccess: "JR松山駅から伊予鉄道市内電車（路面電車）で約25分、「道後温泉駅」下車徒歩約5分。松山空港からはリムジンバスで約40分。",
+        dogoWalkTip: "駅前の「坊っちゃんカラクリ時計」は1時間ごと（土日祝は30分ごと）に小説の登場人物が現れます。本館裏手の高台「空の散歩道」からは本館の屋根と足湯を一望できます。",
+
+        // 有馬温泉
+        arimaLocation: "兵庫県神戸市北区 / Hyogo Prefecture",
+        arimaTitle: "有馬温泉（ありまおんせん）",
+        arimaQuality: "含鉄ナトリウム塩化物強塩高温泉（金泉）・炭酸泉（銀泉）",
+        arimaHist1: "六甲山地の北側、深い緑に抱かれた渓谷に位置する有馬温泉は、「日本三古湯」と「日本三名泉」の双方に名を連ねる唯一の温泉地です。神話の時代、大己貴命（おおなむちのみこと）と少彦名命が有馬の地を訪れた際、傷ついた三羽の烏（カラス）が赤い水たまりで傷を癒やしているのを見て温泉を発見したという伝承が残っています。『日本書紀』には631年（舒明天皇3年）に舒明天皇が約3ヶ月間滞在されたことが記され、続いて孝徳天皇も度々行幸されるなど、都に近い「天皇の湯」として繁栄しました。",
+        arimaHist2: "鎌倉時代には大洪水で荒廃した有馬を、高僧・仁西上人が復興し「十二の坊」と呼ばれる宿坊を整備しました。そして戦国時代、有馬温泉をこよなく愛したのが天下人・豊臣秀吉です。秀吉は正室のねね（北政所）とともに何度も湯治に訪れ、大規模な改修工事を行って現在の温泉街の礎を築きました。湯治場でありながら茶会や連歌会が催される文化サロンとしての側面も持ち、現代でも「関西の奥座敷」として格調高い老舗旅館が軒を連ねています。",
+        arimaImg1: "鉄分と塩分を豊富に含み空気に触れて赤褐色に輝く名湯「金泉」",
+        arimaImg2: "有馬川親水公園に架かる朱塗りの「ねね橋」と四季折々の渓谷美",
+        arimaImg3: "格子戸の町家と炭酸せんべいの甘い香りが漂う「湯本坂」の散策路",
+        arimaSpot1Title: "1. 二つの外湯「金の湯」と「銀の湯」",
+        arimaSpot1Desc: "環境省指定の療養泉9成分のうち7つを含む世界的にも珍しい有馬のお湯。鉄分と塩分で赤茶色に濁り保温効果抜群の「金の湯」と、無色透明でさらりとした炭酸泉・ラジウム泉の「銀の湯」を、外湯めぐり券で入り比べることができます。",
+        arimaSpot2Title: "2. 泉源めぐりと太閤の湯殿館",
+        arimaSpot2Desc: "街のあちこちから白い湯けむりが立ち昇る「天神泉源」や「妬（うわなり）泉源」などの源泉櫓（やぐら）を歩いて巡れます。また「太閤の湯殿館」では、秀吉が実際に造らせた蒸し風呂や岩風呂の遺構を間近に見学できます。",
+        arimaSpot3Title: "3. 湯本坂の食べ歩きと炭酸せんべい",
+        arimaSpot3Desc: "かつての有馬本街道である「湯本坂」には、有馬の炭酸水を使って焼き上げる名物「炭酸せんべい」の老舗が並びます。賞味期限わずか5秒の焼き立て「なま炭酸せんべい」や、有馬サイダー、山椒を使った有馬煮などグルメも魅力です。",
+        arimaAccess: "JR新神戸駅・三宮駅から神戸市営地下鉄と神戸電鉄を乗り継ぎ約30分、「有馬温泉駅」下車すぐ。大阪（梅田）からは直通高速バスで約60分。",
+        arimaWalkTip: "坂道と細い路地が多いため歩きやすい靴がおすすめです。六甲有馬ロープウェーを利用すれば、六甲山頂からの1,000万ドルの夜景観光とも簡単に組み合わせられます。",
+
+        // 白浜温泉
+        shirahamaLocation: "和歌山県西牟婁郡白浜町 / Wakayama Prefecture",
+        shirahamaTitle: "白浜温泉（しらはまおんせん）",
+        shirahamaQuality: "ナトリウム-塩化物泉・炭酸水素塩泉（切り傷・冷え性・美肌）",
+        shirahamaHist1: "紀伊半島の南西端、紺碧の太平洋に面した白浜温泉は、かつて「牟婁（むろ）の温湯（ゆ）」または「紀の温湯」と呼ばれ、飛鳥時代・奈良時代から都の人々に憧れられた海辺の古湯です。『日本書紀』には658年（斉明天皇4年）に斉明天皇が、続いて天智天皇や持統天皇、文武天皇など歴代の天皇が遥々船や陸路で行幸された記録が数多く残されています。",
+        shirahamaHist2: "また『万葉集』には、有間皇子（ありまのみこ）や柿本人麻呂、山上憶良らがこの地を訪れて詠んだ和歌が収められており、黒潮が打ち寄せる雄大な海の景色とともに詠い継がれてきました。江戸時代には紀州徳川家の保護のもとで湯治場として栄え、昭和以降は真っ白な砂浜「白良浜」と豊富な湯量を誇る南紀随一のリゾート温泉地へと発展しました。1,350年以上の歴史を誇る波打ち際の露天風呂「崎の湯」は、万葉の時代と変わらぬ大海原の絶景を今に伝えています。",
+        shirahamaImg1: "太平洋の荒波がすぐ目の前に迫る万葉ゆかりの露天風呂「崎の湯」",
+        shirahamaImg2: "海蝕洞のぽっかり空いた穴に夕日が重なる白浜のシンボル「円月島」",
+        shirahamaImg3: "真っ白な砂浜「白良浜」のすぐそばで楽しめる水着混浴露天風呂「しらすな」",
+        shirahamaSpot1Title: "1. 海まで約10mの絶景露天風呂「崎の湯」",
+        shirahamaSpot1Desc: "万葉集にも詠まれた湯崎七湯の中で唯一現存する歴史ある外湯。湯船と太平洋を隔てる柵はなく、岩場に砕け散る白い波しぶきと潮風を肌で感じながら、雄大な水平線を独り占めする野趣あふれる入浴が楽しめます。",
+        shirahamaSpot2Title: "2. 昭和レトロな公衆浴場「牟婁の湯」",
+        shirahamaSpot2Desc: "地元の人々も毎日通う共同浴場「牟婁の湯」では、白浜を代表する2つの源泉（「砿湯（まぶゆ）」と「行幸（みゆき）源泉」）を一度に堪能できます。硫黄の香りが漂う白濁湯と塩化物泉の入り比べが人気です。",
+        shirahamaSpot3Title: "3. 千畳敷・三段壁のダイナミックな海岸美",
+        shirahamaSpot3Desc: "温泉街のすぐ近くには、長い年月をかけて波に浸食された大岩盤「千畳敷」や、高さ50mの断崖絶壁「三段壁」など、南紀熊野ジオパークならではの絶景が点在。湯上がりには新鮮な紀州の海の幸も味わえます。",
+        shirahamaAccess: "JR新大阪駅から特急「くろしお」で約2時間15分、「白浜駅」下車、路線バスで約15分。羽田空港からは南紀白浜空港まで約75分、空港から温泉街まで車で約10分。",
+        shirahamaWalkTip: "温泉街には6ヶ所の無料足湯が点在しており、タオル持参で「足湯横丁」巡りが楽しめます。夕暮れ時は円月島付近の海岸線から眺める落日が格別です。",
+
+        footerNote: "道後温泉・有馬温泉・白浜温泉――千三百年以上の歴史を紡ぐ日本の名湯文化を世界へ伝える観光ガイドサイトです。"
+      },
+
+      ko: {
+        docTitle: "일본 3대 고탕 기행 | 1,300년을 넘는 온천 연기와 역사의 이야기",
+        navBrand: "일본 3대 고탕 기행",
+        navIntro: "3대 고탕이란",
+        navDogo: "도고 온천",
+        navArima: "아리마 온천",
+        navShirahama: "시라하마 온천",
+        navTop: "맨 위로 이동",
+
+        heroBadge: "일본서기·만엽집에 기록된 유서 깊은 명탕",
+        siteTitle: "일본 3대 고탕 기행",
+        tagline: "천삼백 년을 넘는 온천 연기와 역사의 이야기",
+        leadText: "『일본서기』와 『만엽집』에도 노래된 일본에서 가장 오래된 세 곳의 명탕, 도고·아리마·시라하마. 신화의 시대부터 황족과 문호들에게 사랑받아 온 온천 마을을 거닐며 유구한 역사와 최상의 휴식을 만나는 여행으로 안내합니다.",
+        btnExplore: "3대 고탕 둘러보기",
+        btnAbout: "일본 3대 고탕의 유래",
+
+        introSub: "ABOUT ANCIENT HOT SPRINGS",
+        introTitle: "일본 온천 치유 문화의 원점 '일본 3대 고탕'",
+        introPara1: "'일본 3대 고탕(니혼 산코토)'이란 일본 최고(最古)의 정사인 『일본서기』와 현존하는 가장 오래된 시가집 『만엽집』 등 고전 문학에 이름이 기록되어, 1,300년 이상 끊이지 않는 역사를 이어온 세 곳의 온천지를 말합니다. 에히메현의 '도고 온천', 효고현의 '아리마 온천', 와카야마현의 '시라하마 온천'이 널리 알려져 있습니다.",
+        introPara2: "단순한 휴양지를 넘어 예로부터 역대 천황과 황족이 행차하여 머물렀으며, 전국시대에는 무장들이 상처를 치유하고 근대 이후에는 수많은 문인 묵객들이 명작을 구상한 무대이기도 합니다. 각 온천지에는 지역 주민들이 일상적으로 이용하는 대중목욕탕 '소토유(外湯)' 문화가 오늘날까지 살아 숨 쉬며 여행객을 따뜻하게 맞이합니다.",
+
+        dogoPref: "에히메현 마쓰야마시",
+        dogoName: "도고 온천",
+        dogoSummary: "약 3,000년의 역사와 백로 전설. 국가 중요문화재 본관과 문학의 향기가 깃든 명탕.",
+        arimaPref: "효고현 고베시",
+        arimaName: "아리마 온천",
+        arimaSummary: "도요토미 히데요시가 사랑한 간사이의 안방. 적갈색 '금천'과 투명한 '은천'의 조화.",
+        shirahamaPref: "와카야마현 시라하마초",
+        shirahamaName: "시라하마 온천",
+        shirahamaSummary: "아스카·나라 시대 천황이 행차한 바닷가 고탕. 태평양을 바라보는 절경 노천탕.",
+
+        secHistory: "역사와 유래",
+        secGallery: "풍경 갤러리",
+        secHighlights: "볼거리 및 소토유(외탕) 문화",
+        secMap: "오시는 길 및 주변 지도",
+        labelSpringQuality: "주요 수질 및 효능",
+        labelAccess: "주요 교통편",
+        labelWalkTip: "주변 산책 포인트",
+
+        // 도고 온천
+        dogoLocation: "에히메현 마쓰야마시 / Ehime Prefecture",
+        dogoTitle: "도고 온천 (道後温泉)",
+        dogoQuality: "알칼리성 단순온천 (피부 미용·신경통·피로 회복)",
+        dogoHist1: "도고 온천의 역사는 신화의 시대로 거슬러 올라가며, 약 3,000년의 세월을 자랑하는 일본 최고(最古)의 온천지입니다. 『이요국 풍토기』 일문에는 오쿠니누시노미코토가 병으로 쓰러진 스쿠나히코나노미코토를 도고의 온천수에 담그자 금세 기운을 되찾아 돌 위에서 춤을 추었다는 '다마노이시(옥돌)' 전승이 전해집니다. 또한 다리를 다친 한 마리의 백로가 바위틈에서 솟아나는 온천수에 매일 다리를 담가 상처를 치유했다는 '백로 전설'도 널리 알려져 있습니다.",
+        dogoHist2: "역사 문헌의 확실한 기록으로는 596년(스이코 천황 4년)에 쇼토쿠 태자가 도고 온천을 방문하여 아름다운 경관과 온천의 은혜를 찬양하는 비문을 남겼다는 내용이 『일본서기』에 기록되어 있습니다. 이후에도 많은 황족과 가인들이 찾아 『만엽집』에 수많은 시가를 남겼습니다. 메이지 시대에 들어 1894년에 현재의 '도고 온천 본관'이 개축되었으며, 나쓰메 소세키의 소설 『도련님(봇짱)』의 무대가 되면서 전국적인 명성을 확립했습니다.",
+        dogoImg1: "국가 중요문화재 '도고 온천 본관'과 신로카쿠의 붉은 기야만 유리",
+        dogoImg2: "상처를 치유한 백로 전설이 숨 쉬는 무가온·무가수 원천 가케나가시",
+        dogoImg3: "메이지 시대의 정취를 간직한 복고풍 '봇짱 열차'와 온천 거리 아케이드 산책",
+        dogoSpot1Title: "1. 도고 온천 본관과 '가미노유(신의 탕)'",
+        dogoSpot1Desc: "일본의 공중목욕탕 최초로 국가 중요문화재로 지정된 목조 3층 누각의 공동 욕장입니다. 중후한 화강암 탕가마에서 솟아나는 '가미노유' 입욕과 황실 전용 욕실 '유신덴' 견학 등 역사적 건축물 속에서 목욕하는 특별한 경험을 즐길 수 있습니다.",
+        dogoSpot2Title: "2. 아스카노유와 쓰바키노유",
+        dogoSpot2Desc: "아스카 시대의 건축 양식을 도입해 에히메의 전통 공예(도베야키 도판 벽화와 이마바리 타월)로 장식된 '아스카노유', 그리고 현지 주민들에게 사랑받는 '쓰바키노유'. 유카타 차림으로 목욕 바구니를 들고 3개의 외탕을 순례하는 것이 도고만의 묘미입니다.",
+        dogoSpot3Title: "3. 도고 하이카라 거리와 온천 후 미식",
+        dogoSpot3Desc: "도고 온천역에서 본관까지 이어지는 약 250m의 L자형 아케이드 상점가입니다. 갓 튀긴 우와지마 자코텐(어묵), 에히메 귤 주스 수도꼭지 체험, 나쓰메 소세키와 인연이 깊은 '봇짱 당고' 등 목욕 후 길거리 음식이 풍성합니다.",
+        dogoAccess: "JR 마쓰야마역에서 이요철도 시내전차(노면전차)로 약 25분, '도고온센역' 하차 후 도보 약 5분. 마쓰야마 공항에서는 리무진 버스로 약 40분 소요.",
+        dogoWalkTip: "역 앞의 '봇짱 카라쿠리 시계'는 매시 정각(주말·공휴일은 30분마다)에 소설 속 등장인물들이 나타납니다. 본관 뒤편 언덕 '소라노 산포미치'에서는 본관 지붕과 족욕탕을 한눈에 내려다볼 수 있습니다.",
+
+        // 아리마 온천
+        arimaLocation: "효고현 고베시 기타구 / Hyogo Prefecture",
+        arimaTitle: "아리마 온천 (有馬温泉)",
+        arimaQuality: "함철 나트륨 염화물 강염 고온천(금천)·탄산천(은천)",
+        arimaHist1: "롯코 산지 북쪽의 깊은 숲에 둘러싸인 계곡에 위치한 아리마 온천은 '일본 3대 고탕'과 '일본 3대 명천'에 모두 이름을 올린 유일한 온천지입니다. 신화의 시대, 두 신이 아리마 땅을 찾았을 때 상처 입은 세 마리의 까마귀가 붉은 물웅덩이에서 상처를 치유하는 모습을 보고 온천을 발견했다는 전승이 전해집니다. 『일본서기』에는 631년 조메이 천황이 약 3개월간 머물렀다는 기록이 있으며, 수도와 가까운 '천황의 온천'으로 번영했습니다.",
+        arimaHist2: "가마쿠라 시대에는 대홍수로 황폐해진 아리마를 고승 닌사이 상인이 부흥시켜 '12개의 숙방'을 정비했습니다. 그리고 전국시대, 아리마 온천을 각별히 사랑한 인물이 바로 천하인 도요토미 히데요시입니다. 히데요시는 정실 네네와 함께 수차례 요양을 위해 방문하여 대규모 개수 공사를 벌여 오늘날 온천 마을의 기틀을 다졌습니다. 다회와 연가회가 열리던 문화 살롱의 면모도 지녀 현대에도 '간사이의 안방'으로서 격조 높은 전통 료칸들이 늘어서 있습니다.",
+        arimaImg1: "철분과 염분을 풍부하게 함유해 공기와 닿으면 적갈색으로 빛나는 명탕 '금천'",
+        arimaImg2: "아리마강 친수공원에 놓인 붉은 '네네 다리'와 사계절의 계곡미",
+        arimaImg3: "격자문 전통 가옥과 탄산 센베이의 달콤한 향기가 감도는 '유모토자카' 산책로",
+        arimaSpot1Title: "1. 두 가지 외탕 '긴노유(금의 탕)'와 '긴노유(은의 탕)'",
+        arimaSpot1Desc: "일본 환경성이 지정한 요양천 9가지 성분 중 7가지를 포함한 세계적으로도 희귀한 아리마의 온천수. 철분과 염분으로 적갈색을 띠며 보온 효과가 뛰어난 '금천'과, 무색투명하고 산뜻한 탄산천·라듐천인 '은천'을 외탕 순례 티켓으로 비교 체험할 수 있습니다.",
+        arimaSpot2Title: "2. 원천 순례와 다이코노 유돈칸",
+        arimaSpot2Desc: "마을 곳곳에서 하얀 온천 연기가 피어오르는 '덴진 원천'과 '우와나리 원천' 등 원천 탑을 걸어서 둘러볼 수 있습니다. 또한 '다이코노 유돈칸'에서는 히데요시가 실제로 만들게 한 증기탕과 바위탕의 유구를 가까이서 견학할 수 있습니다.",
+        arimaSpot3Title: "3. 유모토자카 길거리 미식과 탄산 센베이",
+        arimaSpot3Desc: "옛 아리마 본가도인 '유모토자카'에는 아리마의 탄산수를 사용해 구워내는 명물 '탄산 센베이' 노포들이 늘어서 있습니다. 유통기한이 단 5초인 갓 구운 '나마 탄산 센베이', 아리마 사이다, 산초를 곁들인 조림 요리 등 미식도 매력적입니다.",
+        arimaAccess: "JR 신고베역·산노미야역에서 고베 시영 지하철과 고베 전철을 환승하여 약 30분, '아리마온센역' 하차 바로 앞. 오사카(우메다)에서는 직통 고속버스로 약 60분 소요.",
+        arimaWalkTip: "언덕길과 좁은 골목이 많으므로 걷기 편한 신발을 추천합니다. 롯코 아리마 로프웨이를 이용하면 롯코산 정상에서 바라보는 1,000만 달러 야경 관광과도 손쉽게 연계할 수 있습니다.",
+
+        // 시라하마 온천
+        shirahamaLocation: "와카야마현 니시무로군 시라하마초 / Wakayama Prefecture",
+        shirahamaTitle: "시라하마 온천 (白浜温泉)",
+        shirahamaQuality: "나트륨-염화물천·탄산수소염천 (상처 치유·수족냉증·피부 미용)",
+        shirahamaHist1: "기이 반도 남서쪽 끝, 쪽빛 태평양을 마주한 시라하마 온천은 옛날에 '무로노 유' 또는 '기노 유'라 불리며 아스카 시대·나라 시대부터 수도 사람들이 동경하던 바닷가의 고탕입니다. 『일본서기』에는 658년 사이메이 천황을 시작으로 덴지 천황, 지토 천황, 몬무 천황 등 역대 천황들이 멀리 배와 육로를 통해 행차했다는 기록이 다수 남아 있습니다.",
+        shirahamaHist2: "또한 『만엽집』에는 아리마노미코와 가키노모토노 히토마로, 야마노우에노 오쿠라 등이 이곳을 찾아 읊은 와카(일본 전통 시)가 수록되어 있어, 쿠로시오 해류가 밀려오는 웅장한 바다 풍경과 함께 전해져 왔습니다. 1,350년 이상의 역사를 자랑하는 파도 바로 앞 노천탕 '사키노유'는 만엽 시대와 변함없는 대해원의 절경을 오늘날까지 전하고 있습니다.",
+        shirahamaImg1: "태평양의 거친 파도가 눈앞까지 밀려오는 만엽 유래의 노천탕 '사키노유'",
+        shirahamaImg2: "해식 동굴의 둥근 구멍 사이로 석양이 겹치는 시라하마의 상징 '엔게쓰섬'",
+        shirahamaImg3: "새하얀 백사장 '시라라하마' 바로 곁에서 즐기는 수영복 혼욕 노천탕 '시라스나'",
+        shirahamaSpot1Title: "1. 바다까지 약 10m 절경 노천탕 '사키노유'",
+        shirahamaSpot1Desc: "『만엽집』에도 노래된 유자키 칠탕 중 유일하게 현존하는 유서 깊은 외탕입니다. 욕조와 태평양을 가로막는 울타리가 없어 바위에 부서지는 하얀 파도 물보라와 바닷바람을 피부로 느끼며 웅장한 수평선을 독차지하는 야취 넘치는 입욕을 즐길 수 있습니다.",
+        shirahamaSpot2Title: "2. 쇼와 레트로 공중목욕탕 '무로노유'",
+        shirahamaSpot2Desc: "지역 주민들도 매일 찾는 공동 욕장 '무로노유'에서는 시라하마를 대표하는 두 가지 원천('마부유'와 '미유키 원천')을 한 번에 만끽할 수 있습니다. 유황 향이 감도는 유백색 온천수와 염화물천을 번갈아 즐기는 것이 인기입니다.",
+        shirahamaSpot3Title: "3. 센조지키·산단베키의 역동적인 해안미",
+        shirahamaSpot3Desc: "온천 마을 바로 근처에는 오랜 세월 파도에 침식된 거대한 암반 '센조지키'와 높이 50m의 깎아지른 절벽 '산단베키' 등 난키 구마노 지오파크만의 절경이 펼쳐져 있습니다. 온천 후에는 신선한 기슈의 해산물 요리도 맛볼 수 있습니다.",
+        shirahamaAccess: "JR 신오사카역에서 특급 '구로시오'로 약 2시간 15분, '시라하마역' 하차 후 노선버스로 약 15분. 하네다 공항에서는 난키 시라하마 공항까지 약 75분, 공항에서 온천 마을까지 차로 약 10분 소요.",
+        shirahamaWalkTip: "온천 마을 곳곳에 6곳의 무료 족욕탕이 자리하고 있어 수건을 지참해 '족욕 골목' 순례를 즐길 수 있습니다. 해질녘에는 엔게쓰섬 부근 해안도로에서 바라보는 일몰이 각별합니다.",
+
+        footerNote: "도고 온천·아리마 온천·시라하마 온천 — 천삼백 년 이상의 역사를 이어온 일본의 명탕 문화를 세계에 전하는 관광 가이드 사이트입니다."
+      },
+
+      "es-ES": {
+        docTitle: "Los Tres Manantiales Antiguos de Japón | Historia y Aguas Termales",
+        navBrand: "Tres Manantiales Antiguos",
+        navIntro: "Los Tres Onsen",
+        navDogo: "Dogo Onsen",
+        navArima: "Arima Onsen",
+        navShirahama: "Shirahama Onsen",
+        navTop: "Volver arriba",
+
+        heroBadge: "Aguas legendarias del Nihon Shoki y Man'yoshu",
+        siteTitle: "Crónica de los Tres Manantiales Antiguos",
+        tagline: "Más de 1.300 años de historia, vapor e inspiración",
+        leadText: "Dogo, Arima y Shirahama: los tres balnearios más antiguos de Japón, celebrados en crónicas imperiales y poemas milenarios. Embárquese en un viaje por pueblos termales amados por emperadores y escritores para descubrir una tradición eterna de sanación.",
+        btnExplore: "Explorar los balnearios",
+        btnAbout: "Origen e historia",
+
+        introSub: "ABOUT ANCIENT HOT SPRINGS",
+        introTitle: "El origen de la cultura termal japonesa: Nihon Sankoto",
+        introPara1: "Se conoce como «Nihon Sankoto» (los Tres Manantiales Antiguos de Japón) a los tres centros termales más veteranos del país, documentados en obras clásicas como la crónica oficial «Nihon Shoki» y la antología poética «Man'yoshu», con más de 1.300 años de historia ininterrumpida: Dogo Onsen (Ehime), Arima Onsen (Hyogo) y Shirahama Onsen (Wakayama).",
+        introPara2: "Más allá de ser simples lugares de descanso, fueron destinos predilectos de emperadores y nobles durante siglos, refugio de samuráis en tiempos feudales e inspiración para grandes literatos modernos. En todos ellos pervive la tradición del «Sotoyu» (baños públicos comunitarios), donde viajeros y habitantes locales comparten el calor del agua.",
+
+        dogoPref: "Matsuyama, Pref. de Ehime",
+        dogoName: "Dogo Onsen",
+        dogoSummary: "3.000 años de historia, la leyenda de la garza blanca y un pabellón histórico Patrimonio Cultural.",
+        arimaPref: "Kobe, Pref. de Hyogo",
+        arimaName: "Arima Onsen",
+        arimaSummary: "El retiro favorito de Toyotomi Hideyoshi, famoso por sus aguas ferruginosas «Kinsen» y cristalinas «Ginsen».",
+        shirahamaPref: "Shirahama, Pref. de Wakayama",
+        shirahamaName: "Shirahama Onsen",
+        shirahamaSummary: "Antiguo balneario costero visitado por emperadores, con baños al aire libre frente al océano Pacífico.",
+
+        secHistory: "Historia y Origen",
+        secGallery: "Galería de Paisajes",
+        secHighlights: "Lugares de Interés y Cultura Sotoyu",
+        secMap: "Acceso y Mapa de la Zona",
+        labelSpringQuality: "Composición y Beneficios",
+        labelAccess: "Cómo llegar",
+        labelWalkTip: "Consejos para el paseo",
+
+        // Dogo Onsen
+        dogoLocation: "Matsuyama, Prefectura de Ehime",
+        dogoTitle: "Dogo Onsen",
+        dogoQuality: "Agua termal alcalina simple (suavidad de la piel, alivio de fatiga y neuralgias)",
+        dogoHist1: "La historia de Dogo Onsen se remonta a la era mitológica, con cerca de 3.000 años de antigüedad. Según antiguas crónicas regionales, una deidad sanó a su compañero sumergiéndolo en estas aguas, y también perdura la célebre «Leyenda de la Garza Blanca», según la cual una garza herida curó su pata bañándola diariamente en el manantial que brotaba entre las rocas.",
+        dogoHist2: "En los registros históricos, el «Nihon Shoki» documenta que en el año 596 el príncipe Shotoku visitó Dogo Onsen y dejó una estela elogiando su paisaje y sus aguas curativas. Posteriormente, numerosos emperadores y poetas del «Man'yoshu» acudieron al lugar. En 1894 se reconstruyó el actual edificio principal «Dogo Onsen Honkan», inmortalizado poco después en la famosa novela «Botchan» de Natsume Soseki.",
+        dogoImg1: "El histórico «Dogo Onsen Honkan» y los vitrales rojos de su torre Shinrokaku",
+        dogoImg2: "Manantial natural sin diluir ni recalentar, inspirado en la leyenda de la garza blanca",
+        dogoImg3: "El nostálgico tren «Botchan» de estilo Meiji y los paseos por las galerías comerciales",
+        dogoSpot1Title: "1. Dogo Onsen Honkan y el baño «Kami no Yu»",
+        dogoSpot1Desc: "Primer baño público de Japón designado Bien Cultural Importante. Este edificio de madera de tres pisos permite bañarse en históricas bañeras de granito y visitar «Yushinden», el exclusivo baño reservado para la Familia Imperial.",
+        dogoSpot2Title: "2. Ruta de baños públicos: Asuka-no-Yu y Tsubaki-no-Yu",
+        dogoSpot2Desc: "«Asuka-no-Yu» recrea la arquitectura del período Asuka decorada con artesanía local de Ehime, mientras que «Tsubaki-no-Yu» es el baño favorito de los vecinos. Recorrer los tres baños vistiendo yukata es la esencia de Dogo.",
+        dogoSpot3Title: "3. Calle comercial Haikara-dori y gastronomía",
+        dogoSpot3Desc: "Una galería cubierta de 250 metros que conecta la estación con el Honkan. Ideal para degustar «jakoten» recién frito, zumo de mandarina de Ehime y los tradicionales dulces «Botchan Dango» tras el baño.",
+        dogoAccess: "Desde la estación JR Matsuyama, tome el tranvía urbano (aprox. 25 min) hasta la estación Dogo Onsen y camine 5 minutos. Desde el aeropuerto de Matsuyama son 40 minutos en autobús.",
+        dogoWalkTip: "El reloj autómata «Botchan Karakuri» frente a la estación cobra vida cada hora. Desde el mirador «Sora no Sanpomichi», detrás del Honkan, se contemplan los tejados históricos y un baño de pies gratuito.",
+
+        // Arima Onsen
+        arimaLocation: "Kita-ku, Kobe, Prefectura de Hyogo",
+        arimaTitle: "Arima Onsen",
+        arimaQuality: "Agua salina ferruginosa hipertermal «Kinsen» y agua carbonatada «Ginsen»",
+        arimaHist1: "Situado en un valle boscoso en la vertiente norte del monte Rokko, Arima Onsen es el único balneario incluido tanto en los «Tres Manantiales Antiguos» como en las «Tres Mejores Fuentes Termales de Japón». La leyenda cuenta que dos deidades descubrieron el manantial al observar tres cuervos heridos sanando sus alas en un charco de agua rojiza. El «Nihon Shoki» registra la estancia del emperador Jomei durante tres meses en el año 631.",
+        arimaHist2: "Tras sufrir graves inundaciones en el período Kamakura, el monje Ninsai reconstruyó el pueblo termal. Siglos más tarde, el unificador de Japón Toyotomi Hideyoshi se enamoró de Arima, visitándolo repetidamente junto a su esposa Nene y financiando grandes obras de renovación. Hoy conserva su prestigio como el elegante retiro termal de la región de Kansai.",
+        arimaImg1: "Las célebres aguas «Kinsen», ricas en hierro y sal que adquieren un tono rojizo al contacto con el aire",
+        arimaImg2: "El puente bermellón «Nene-bashi» sobre el río Arima rodeado de arces otoñales",
+        arimaImg3: "La calle empedrada «Yumotozaka», flanqueada por casas tradicionales y tiendas de galletas carbonatadas",
+        arimaSpot1Title: "1. Los dos baños emblemáticos: «Kin no Yu» y «Gin no Yu»",
+        arimaSpot1Desc: "Arima posee una composición mineral extraordinaria que reúne 7 de los 9 componentes terapéuticos reconocidos en Japón. Podrá comparar el agua ferruginosa y cálida de «Kin no Yu» con el agua cristalina y carbonatada de «Gin no Yu».",
+        arimaSpot2Title: "2. Ruta de los manantiales y Museo Taiko no Yudonokan",
+        arimaSpot2Desc: "Pasee entre columnas de vapor blanco que emergen de fuentes históricas como Tenjin o Uwanari. En el museo «Taiko no Yudonokan» se exhiben los restos arqueológicos de los baños de vapor construidos para Toyotomi Hideyoshi.",
+        arimaSpot3Title: "3. Sabores de Yumotozaka y galletas «Tansan Senbei»",
+        arimaSpot3Desc: "En la histórica calle Yumotozaka se elaboran artesanalmente las crujientes galletas «Tansan Senbei» con agua mineral carbonatada local. No deje de probar las versiones recién horneadas y la refrescante sidra de Arima.",
+        arimaAccess: "Desde las estaciones JR Shin-Kobe o Sannomiya, tome el metro municipal y el ferrocarril Kobe Electric (aprox. 30 min) hasta Arima Onsen. Desde Osaka (Umeda) hay autobuses directos en 60 minutos.",
+        arimaWalkTip: "Debido a sus calles empinadas y callejones tradicionales, se recomienda calzado cómodo. Puede combinar la visita con el teleférico Rokko-Arima para admirar las vistas nocturnas de Kobe.",
+
+        // Shirahama Onsen
+        shirahamaLocation: "Shirahama, Prefectura de Wakayama",
+        shirahamaTitle: "Shirahama Onsen",
+        shirahamaQuality: "Agua termal de cloruro de sodio y bicarbonato (ideal para la piel y la circulación)",
+        shirahamaHist1: "En el extremo suroeste de la península de Kii, frente a las aguas azul intenso del océano Pacífico, Shirahama Onsen era conocido en la antigüedad como «Muro no Yu». Desde los períodos Asuka y Nara fue un destino costero anhelado por la corte imperial; el «Nihon Shoki» relata los viajes de los emperadores Saimei (año 658), Tenji, Jito y Monmu hasta estas costas.",
+        shirahamaHist2: "Grandes poetas del «Man'yoshu», como Kakinomoto no Hitomaro y el príncipe Arima, compusieron versos inspirados en sus aguas y el rugido de la corriente de Kuroshio. El histórico baño al aire libre «Saki no Yu», situado junto al rompiente de las olas desde hace más de 1.350 años, mantiene intacta la misma vista panorámica del océano que contemplaron los poetas antiguos.",
+        shirahamaImg1: "El milenario baño al aire libre «Saki no Yu», a escasos metros del rompeolas del Pacífico",
+        shirahamaImg2: "La isla «Engetsu», símbolo de Shirahama, con el sol poniente alineado en su arco natural",
+        shirahamaImg3: "La playa de arena blanca «Shirarahama» y su baño termal costero «Shirasuna»",
+        shirahamaSpot1Title: "1. «Saki no Yu»: baño termal al borde del océano Pacífico",
+        shirahamaSpot1Desc: "El único baño histórico que sobrevive de los siete manantiales citados en el «Man'yoshu». Sin vallas que separen la piscina del mar, permite sumergirse sintiendo la brisa marina y el salpicar de las olas contra las rocas.",
+        shirahamaSpot2Title: "2. El baño público tradicional «Muro no Yu»",
+        shirahamaSpot2Desc: "Muy apreciado por los residentes locales, «Muro no Yu» ofrece en un mismo recinto dos manantiales distintos de Shirahama («Mabuyu» y «Miyuki»), permitiendo disfrutar tanto de aguas sulfurosas blanquecinas como salinas.",
+        shirahamaSpot3Title: "3. Acantilados de Sandanbeki y formaciones de Senjojiki",
+        shirahamaSpot3Desc: "A pocos pasos de los balnearios se encuentran espectaculares paisajes costeros esculpidos por el mar, como las terrazas rocosas de Senjojiki y los acantilados de 50 metros de Sandanbeki, acompañados de excelente marisco fresco.",
+        shirahamaAccess: "Desde la estación JR Shin-Osaka, tome el tren expreso limitado «Kuroshio» (aprox. 2 h 15 min) hasta Shirahama, seguido de 15 minutos en autobús local. En avión desde Tokio (Haneda) son 75 minutos hasta Nanki-Shirahama.",
+        shirahamaWalkTip: "El pueblo cuenta con seis baños de pies gratuitos repartidos por el paseo marítimo. Al atardecer, la costa frente a la isla Engetsu ofrece una de las puestas de sol más bellas de Japón.",
+
+        footerNote: "Dogo, Arima y Shirahama: guía turística dedicada a difundir al mundo la milenaria cultura termal de los Tres Manantiales Antiguos de Japón."
+      }
+    };
+
+    let currentLang = 'ja';
+
+    // 言語切り替え関数（GSAPの滑らかなフェードトランジション付き）
+    function setLanguage(lang) {
+      if (lang === currentLang || !translations[lang]) return;
+      currentLang = lang;
+
+      // htmlのlang属性とタイトル更新
+      document.documentElement.lang = lang;
+      document.title = translations[lang].docTitle;
+
+      // ボタンのアクティブ状態更新
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.getAttribute('data-lang') === lang) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      // テキスト要素のフェードアウト → 差し替え → フェードイン
+      const targets = document.querySelectorAll('[data-i18n]');
+      gsap.to(targets, {
+        opacity: 0,
+        y: -4,
+        duration: 0.18,
+        ease: 'power1.out',
+        onComplete: () => {
+          targets.forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (translations[lang][key]) {
+              el.textContent = translations[lang][key];
+            }
+          });
+          gsap.to(targets, {
+            opacity: 1,
+            y: 0,
+            duration: 0.28,
+            ease: 'power2.out'
+          });
+        }
+      });
+    }
+
+    // GSAPアニメーションの初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // 1. ヒーローセクションの順次登場アニメーション
+      gsap.from('.hero-anim', {
+        y: 28,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.14,
+        ease: 'power3.out',
+        delay: 0.15
+      });
+
+      // 2. ヒーロー背景の湯けむりゆらぎアニメーション
+      gsap.to('.steam-path', {
+        y: -18,
+        scaleX: 1.08,
+        opacity: 0.85,
+        duration: 4.5,
+        repeat: -1,
+        yoyo: true,
+        stagger: 0.8,
+        ease: 'sine.inOut'
+      });
+
+      // 3. スクロールに応じた各セクションの出現アニメーション
+      gsap.utils.toArray('.gsap-reveal').forEach(section => {
+        gsap.from(section, {
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 85%',
+            toggleActions: 'play none none none'
+          },
+          y: 36,
+          opacity: 0,
+          duration: 0.85,
+          ease: 'power2.out'
+        });
+      });
+
+      // 4. ギャラリー・見どころカードのスタガーアニメーション
+      gsap.utils.toArray('article, #intro').forEach(container => {
+        const cards = container.querySelectorAll('.gsap-card');
+        if (cards.length > 0) {
+          gsap.from(cards, {
+            scrollTrigger: {
+              trigger: cards[0],
+              start: 'top 88%',
+              toggleActions: 'play none none none'
+            },
+            y: 24,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.12,
+            ease: 'power2.out'
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
